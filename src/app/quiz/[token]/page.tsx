@@ -164,10 +164,10 @@ export default function QuizPage() {
           <CourseAvatar id={session.info.courseName} name={session.info.courseName} size={40} />
           <span className="tag tag-gray">课堂答题</span>
         </div>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight">{session.info.courseName}</h1>
+        <h1 className="mt-1 text-[28px] font-semibold tracking-tight wrap-anywhere">{session.info.courseName}</h1>
         <p className="mt-1 text-sm text-muted-foreground">授课教师：{session.info.teacherName}</p>
         <div
-          className={`num mt-3 inline-flex items-center gap-1.5 rounded px-2 py-0.5 text-xs font-medium ${
+          className={`num mt-3 inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-sm font-medium ${
             secondsLeft < 60 ? "bg-[var(--tag-red-bg)] text-[var(--tag-red-fg)]" : "bg-secondary text-muted-foreground"
           }`}
         >
@@ -216,11 +216,12 @@ export default function QuizPage() {
             {formError}
           </p>
         )}
+        <p className="text-[13px] text-muted-foreground">提交后不可修改，每台手机每轮只能为一位同学提交</p>
         <Button type="submit" className="h-12 w-full text-base" disabled={submitting}>
           {submitting && <Loader2 className="mr-2 h-5 w-5 animate-spin" />}
           {submitting ? "提交中…" : "提交答案"}
         </Button>
-        <p className="text-xs text-muted-foreground">提交后不可修改，每台手机每轮只能为一位同学提交</p>
+
       </form>
     </StudentShell>
   );

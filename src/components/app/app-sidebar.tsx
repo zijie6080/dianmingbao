@@ -43,7 +43,7 @@ function NavLink({
       className={cn(
         "flex min-h-11 items-center gap-3 rounded-md px-3 text-sm transition-colors",
         active
-          ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
+          ? "bg-primary/8 font-semibold text-primary"
           : "text-sidebar-foreground hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground"
       )}
     >
@@ -76,7 +76,7 @@ function SidebarContent({
   return (
     <div className="flex h-full flex-col">
       <div className="px-5 pb-6 pt-6">
-        <Brand href="/dashboard" size={28} />
+        <Brand href="/dashboard" size={32} />
       </div>
 
       <nav className="space-y-1 px-3">
@@ -155,7 +155,7 @@ export function AppSidebar({ user, courses }: { user: SidebarUser; courses: Side
 
   return (
     <>
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 border-r border-sidebar-border bg-sidebar lg:block">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[216px] border-r border-sidebar-border bg-sidebar lg:block">
         <SidebarContent user={user} courses={courses} />
       </aside>
 

@@ -33,7 +33,11 @@ export default async function AttendanceStatsPage({ params }: { params: Promise<
   return (
     <>
       <PageHeader
-        crumbs={[{ href: "/courses", label: "全部课程" }, { href: `/courses/${id}`, label: course.name }, { label: "考勤统计" }]}
+        crumbs={[
+          { href: "/courses", label: "全部课程" },
+          { href: `/courses/${id}`, label: course.name },
+          { label: "考勤统计" },
+        ]}
         title={course.name}
         meta={<span className="tag tag-gray">{course.semester}</span>}
         actions={
@@ -67,22 +71,22 @@ export default async function AttendanceStatsPage({ params }: { params: Promise<
           />
 
           {low.length > 0 && (
-            <div className="mt-4 flex items-start gap-2.5 rounded-lg bg-[var(--warn-soft-bg)] px-4 py-3 text-sm text-[var(--warn-soft-fg)]">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-              <p>
-                需要关注：{low.slice(0, 10).map((s) => s.name).join("、")}
-                {low.length > 10 && ` 等 ${low.length} 人`}
-              </p>
-            </div>
+            <details className="mt-4 rounded-lg bg-[var(--warn-soft-bg)] px-4 py-3 text-sm text-[var(--warn-soft-fg)]">
+              <summary className="cursor-pointer">
+                <AlertTriangle className="mr-2 inline size-4" />
+                {low.length} 名学生出勤率低于 60% · 查看名单
+              </summary>
+              <p className="pt-2">{low.map((s) => s.name).join("、")}</p>
+            </details>
           )}
 
           <div className="mt-6 overflow-x-auto rounded-lg border border-border">
-            <table className="w-full min-w-[560px] text-sm">
-              <thead className="bg-muted/60 text-xs text-muted-foreground">
+            <table className="attendance-table w-full text-sm md:min-w-[680px]">
+              <thead className="max-md:sr-only bg-muted/60 text-xs text-muted-foreground">
                 <tr className="[&>th]:px-4 [&>th]:py-2 [&>th]:font-normal">
                   <th className="text-left">学号</th>
                   <th className="text-left">姓名</th>
-                  <th className="text-right">出勤</th>
+                  <th className="text-right">出勤（含迟到）</th>
                   <th className="text-right">迟到</th>
                   <th className="text-right">请假</th>
                   <th className="text-right">缺勤</th>
@@ -94,13 +98,32 @@ export default async function AttendanceStatsPage({ params }: { params: Promise<
                   <tr key={s.studentId} className="hover:bg-muted/50 [&>td]:px-4 [&>td]:py-2.5">
                     <td className="num text-muted-foreground">{s.studentNum}</td>
                     <td className="font-medium">{s.name}</td>
-                    <td className="num text-right">{s.presentCount}</td>
-                    <td className="num text-right text-muted-foreground">{s.lateCount || "–"}</td>
-                    <td className="num text-right text-muted-foreground">{s.leaveCount || "–"}</td>
-                    <td className={`num text-right ${s.absentCount > 0 ? "text-tone-red" : "text-muted-foreground"}`}>
+                    <td className="num text-right">
+                      <span aria-hidden className="mr-1 text-muted-foreground md:hidden">
+                        出勤
+                      </span>
+                      {s.presentCount}
+                    </td>
+                    <td className="num text-right text-muted-foreground">
+                      <span aria-hidden className="mr-1 text-muted-foreground md:hidden">
+                        迟到
+                      </span>
+                      {s.lateCount || "–"}
+                    </td>
+                    <td className="num text-right text-muted-foreground">
+                      <span aria-hidden className="mr-1 text-muted-foreground md:hidden">
+                        请假
+                      </span>
+                      {s.leaveCount || "–"}
+                    </td>
+                    <td className="num text-right">
+                      <span aria-hidden className="mr-1 text-muted-foreground md:hidden">
+                        缺勤
+                      </span>
                       {s.absentCount || "–"}
                     </td>
                     <td className="text-right">
+                      <span className="sr-only">出勤率</span>
                       <RateText rate={s.attendanceRate} />
                     </td>
                   </tr>
@@ -108,7 +131,7 @@ export default async function AttendanceStatsPage({ params }: { params: Promise<
               </tbody>
             </table>
           </div>
-          <p className="mt-2 text-xs text-muted-foreground">迟到算出勤；请假不算缺勤，也不计入应到次数。</p>
+          <p className="mt-2 text-xs text-muted-foreground">迟到计入出勤。请假不算缺勤，也不计入应到次数。</p>
         </>
       )}
     </>

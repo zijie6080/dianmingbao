@@ -255,3 +255,248 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* 点到 · 仅作用于前台页面及其弹窗 */
+:root:not(.dark) :is(.diandao, body:has(.diandao) [data-slot="dialog-content"]) {
+  --foreground: #242925;
+  --muted-foreground: #626860;
+  --destructive: #bd3836;
+  --tone-red: #b93d3d;
+}
+.diandao main header h1 {
+  font-size: clamp(24px, 2.25vw, 32px);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.diandao main section:not(.desk-focus) h2 {
+  font-size: 18px;
+  line-height: 1.5;
+}
+.diandao main header [data-slot="button"] {
+  min-height: 40px;
+}
+.diandao main dl {
+  border-radius: 0;
+  border-inline: none;
+  padding-block: 12px;
+}
+.diandao main dl > div {
+  padding-block: 6px;
+}
+.diandao main dl dt {
+  font-size: 14px;
+}
+.diandao main dl dd:first-of-type {
+  font-size: clamp(22px, 2vw, 28px);
+  letter-spacing: -0.025em;
+}
+.diandao main dl dd span {
+  margin-inline-start: 5px;
+}
+.diandao main table td {
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+.diandao main tbody tr {
+  transition: background-color 0.14s;
+}
+.diandao main tbody tr:hover {
+  background: color-mix(in srgb, var(--primary) 4%, var(--background));
+}
+.diandao a:focus-visible,
+.diandao summary:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+body:has(.diandao) [data-slot="dialog-content"]:not(.inset-y-0) {
+  border-radius: 18px;
+  max-height: 94dvh;
+  overflow-y: auto;
+  box-shadow:
+    0 20px 70px #0e1b3526,
+    0 2px 8px #0e1b350a;
+  animation-duration: 180ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+body:has(.diandao) [data-slot="dialog-title"]:not(.sr-only) {
+  font-size: 20px;
+  line-height: 1.4;
+  padding-right: 20px;
+}
+body:has(.diandao) [data-slot="dialog-footer"] [data-slot="button"] {
+  min-height: 40px;
+}
+body:has(.diandao) [data-slot="dialog-close"] {
+  min-width: 36px;
+  min-height: 36px;
+}
+body:has(.diandao) [data-slot="button"],
+.diandao [data-slot="dialog-trigger"] {
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    box-shadow 0.15s,
+    scale 0.12s;
+  border-radius: 9px;
+}
+body:has(.diandao) [data-slot="button"]:active,
+.diandao [data-slot="dialog-trigger"]:active {
+  scale: 0.98;
+}
+.desk-focus {
+  border-radius: 18px;
+  padding: clamp(18px, 3vw, 38px);
+  padding-top: clamp(14px, 2vw, 26px);
+  background-color: color-mix(in srgb, var(--primary) 6%, var(--background));
+  border: 1px solid color-mix(in srgb, var(--primary) 15%, var(--background));
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.desk-focus:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, var(--primary) 1.5px, transparent 2px) right bottom / 17px 17px;
+  mask-image: radial-gradient(ellipse 49% 95% at 98% 110%, #000, transparent);
+  opacity: 0.39;
+  z-index: -1;
+}
+.desk-focus button {
+  padding-inline: clamp(12px, 1.5vw, 22px);
+  font-size: 15px;
+}
+.landing header a {
+  min-height: 40px;
+}
+.demo-sheet {
+  padding: clamp(16px, 3vw, 32px);
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--primary);
+  border-radius: 6px 6px 18px 18px;
+  background: var(--background);
+  box-shadow:
+    0 4px var(--background),
+    0 5px var(--border),
+    0 18px 52px -16px #17396b30;
+}
+.attendance-dots {
+  display: grid;
+  gap: clamp(4px, 0.62vw, 12px);
+  justify-items: start;
+}
+.attendance-dots i {
+  display: block;
+  aspect-ratio: 1;
+  width: min(100%, 16px);
+  border-radius: 50%;
+  background-color: color-mix(in srgb, var(--foreground) 15%, var(--background));
+  transition: background-color 0.18s;
+}
+.attendance-dots i[data-lit="true"] {
+  background-color: var(--primary);
+  animation: arrive 0.27s ease-out;
+}
+@keyframes arrive {
+  from {
+    scale: 0.74;
+  }
+  65% {
+    scale: 1.09;
+  }
+  to {
+    scale: 1;
+  }
+}
+.count-in {
+  animation: count-in 0.23s cubic-bezier(0.2, 0, 0, 1);
+}
+@keyframes count-in {
+  from {
+    opacity: 0.5;
+    translate: 0 4px;
+  }
+  to {
+    opacity: 1;
+    translate: 0;
+  }
+}
+@media (max-width: 639px) {
+  .desk-focus button {
+    font-size: 14px;
+    padding-inline: 10px;
+  }
+  .desk-focus > div:last-child button:first-child {
+    width: 100%;
+  }
+  .desk-focus > div:last-child button {
+    flex: 1 0 auto;
+  }
+  .diandao main dl {
+    padding-block: 0;
+  }
+  .diandao main dl > div {
+    padding: 12px;
+  }
+  .diandao main dl dt {
+    font-size: 13px;
+  }
+  .diandao main header div:has(> [data-slot="dialog-trigger"]) {
+    gap: 6px;
+  }
+  .diandao main header [data-slot="dialog-trigger"] {
+    padding-inline: 10px;
+  }
+  .diandao main header [data-slot="dialog-trigger"] svg {
+    display: none;
+  }
+  body:has(.diandao) [data-slot="dialog-content"]:not(.inset-y-0) {
+    padding: 18px;
+  }
+  .student-view input,
+  .student-view textarea {
+    font-size: 16px;
+  }
+}
+
+.dark .diandao .text-primary {
+  color: #85b4ff;
+}
+.diandao main header nav span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+@media (max-width: 767px) {
+  .attendance-table,
+  .attendance-table tbody {
+    display: block;
+  }
+  .attendance-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: baseline;
+    gap: 6px 4px;
+    padding: 12px;
+    overflow-wrap: anywhere;
+  }
+  .attendance-table tbody tr td {
+    padding: 0;
+    font-size: 12px;
+    text-align: left;
+  }
+  .attendance-table tbody td:nth-child(2) {
+    grid-area: 1 / 1 / 2 / 3;
+    font-size: 15px;
+  }
+  .attendance-table tbody td:first-child {
+    grid-area: 2 / 1 / 3 / 5;
+    margin-top: -6px;
+  }
+  .attendance-table tbody td:last-child {
+    grid-area: 1 / 3 / 2 / 5;
+    text-align: right;
+    font-size: 15px;
+  }
+}

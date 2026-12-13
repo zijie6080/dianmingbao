@@ -23,7 +23,10 @@ export function TrendColumns({
   height?: number;
   className?: string;
 }) {
-  const showEvery = points.length <= 8 ? 1 : Math.ceil(points.length / 6);
+  // 在小屏上只标记首、中、末三次，为完整日期留出空间。
+  const last = points.length - 1;
+  const middle = Math.floor(last / 2);
+  const showEvery = Math.max(1, Math.ceil(last / 6));
   return (
     <div className={cn("flex gap-3", className)}>
       {/* y 轴刻度 */}
@@ -34,23 +37,33 @@ export function TrendColumns({
           </span>
         ))}
       </div>
-      <div className="min-w-0 flex-1">
+      <div className="@container min-w-0 flex-1">
         <div className="relative" style={{ height }}>
           {[0, 50, 100].map((v) => (
             <div key={v} className="absolute inset-x-0 h-px bg-border" style={{ top: `${100 - v}%` }} aria-hidden />
           ))}
           <div className="absolute inset-0 flex items-end gap-[2px]" role="list" aria-label="出勤率趋势">
             {points.map((p, i) => (
-              <div key={i} role="listitem" className="group relative flex h-full flex-1 items-end justify-center">
+              <div
+                key={i}
+                role="listitem"
+                className="group relative flex h-full flex-1 items-end justify-center"
+                tabIndex={0}
+                aria-label={`${p.label}：出勤率 ${p.value.toFixed(1)}%${p.detail ? `，${p.detail}` : ""}`}
+              >
                 <div
-                  tabIndex={0}
-                  aria-label={`${p.label}：出勤率 ${p.value.toFixed(0)}%${p.detail ? `，${p.detail}` : ""}`}
-                  className="w-full max-w-6 rounded-t-[4px] bg-primary/85 outline-none transition-colors group-hover:bg-primary focus-visible:bg-primary focus-visible:ring-2 focus-visible:ring-ring/30"
+                  className="w-full max-w-6 rounded-t-[4px] bg-primary/85 outline-none transition-colors group-hover:bg-primary group-focus-visible:bg-primary"
                   style={{ height: `${Math.max(p.value, 1.5)}%` }}
                 />
-                <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1.5 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-[var(--tooltip-bg)] px-2.5 py-1.5 text-xs text-white shadow-lg group-hover:block group-focus-within:block">
+                <div
+                  className={cn(
+                    "pointer-events-none absolute bottom-full z-10 mb-1.5 hidden w-max max-w-[min(66cqw,210px)] rounded-md bg-[var(--tooltip-bg)] px-2.5 py-1.5 text-xs text-white shadow-lg group-hover:block group-focus-within:block",
+                    i < last / 3 ? "left-0" : i > (last * 2) / 3 ? "right-0" : "left-1/2 -translate-x-1/2"
+                  )}
+                  aria-hidden
+                >
                   <p className="font-medium">
-                    {p.label} · <span className="num">{p.value.toFixed(0)}%</span>
+                    {p.label} · <span className="num">{p.value.toFixed(1)}%</span>
                   </p>
                   {p.detail && <p className="text-white/70">{p.detail}</p>}
                 </div>
@@ -60,8 +73,17 @@ export function TrendColumns({
         </div>
         <div className="num mt-1.5 flex gap-[2px] text-[11px] text-muted-foreground" aria-hidden>
           {points.map((p, i) => (
-            <span key={i} className="flex-1 truncate text-center">
-              {i % showEvery === 0 || i === points.length - 1 ? p.label : ""}
+            <span key={i} className="relative h-4 flex-1">
+              <span
+                className={cn(
+                  "absolute whitespace-nowrap",
+                  i === 0 ? "left-0" : i === last ? "right-0" : "left-1/2 -translate-x-1/2",
+                  i !== 0 && i !== last && i !== middle && "hidden",
+                  i === last || (i % showEvery === 0 && last - i >= showEvery) ? "@min-[420px]:block" : "@min-[420px]:hidden"
+                )}
+              >
+                {p.label}
+              </span>
             </span>
           ))}
         </div>

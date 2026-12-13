@@ -16,7 +16,7 @@ export interface PickerStudent {
 type Pool = "all" | "present";
 
 /**
- * 随机点名：名字像老虎机一样滚动、逐渐变慢后停下。
+ * 随机点名：仅在本轮候选人中切换姓名。
  * 默认不重复抽取，抽过的人列在下面，可一键重置。
  */
 export function RandomPickerDialog({
@@ -37,9 +37,12 @@ export function RandomPickerDialog({
   const [rolling, setRolling] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => () => {
-    if (timer.current) clearTimeout(timer.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    []
+  );
 
   const presentSet = new Set(presentIds ?? []);
   const poolStudents = pool === "present" ? students.filter((s) => presentSet.has(s.id)) : students;
@@ -75,13 +78,13 @@ export function RandomPickerDialog({
     };
 
     // 人太少或用户偏好减少动态效果时，直接出结果
-    if (poolStudents.length < 2 || prefersReducedMotion()) {
+    if (candidates.length < 2 || prefersReducedMotion()) {
       finish();
       return;
     }
 
     setRolling(true);
-    const steps = 22;
+    const steps = 11;
     let i = 0;
     const tick = () => {
       i += 1;
@@ -89,15 +92,15 @@ export function RandomPickerDialog({
         finish();
         return;
       }
-      // 滚动时从整个名单里取名字，看起来更热闹；与上一个不同，避免「卡住」的错觉
+      // 动画只使用尚未抽中的姓名
       setCurrent((prev) => {
-        let next = poolStudents[Math.floor(Math.random() * poolStudents.length)];
-        if (next.id === prev?.id) next = poolStudents[(poolStudents.indexOf(next) + 1) % poolStudents.length];
+        let next = candidates[Math.floor(Math.random() * candidates.length)];
+        if (next.id === prev?.id) next = candidates[(candidates.indexOf(next) + 1) % candidates.length];
         return next;
       });
-      // 先快后慢（ease-out）：40ms → 约 320ms
+      // 先快后慢（ease-out）：55ms → 约 230ms
       const t = i / steps;
-      timer.current = setTimeout(tick, 40 + 280 * t * t * t);
+      timer.current = setTimeout(tick, 55 + 230 * t * t * t);
     };
     tick();
   }
@@ -119,7 +122,7 @@ export function RandomPickerDialog({
           随机点名
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-h-[94dvh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>随机点名</DialogTitle>
           <DialogDescription>抽过的同学本轮不会重复，点「重新开始」清空。</DialogDescription>
@@ -136,10 +139,13 @@ export function RandomPickerDialog({
               <button
                 key={key}
                 type="button"
+                aria-pressed={pool === key}
                 onClick={() => switchPool(key)}
                 className={cn(
                   "rounded px-2.5 py-1 transition-colors",
-                  pool === key ? "bg-background font-medium text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                  pool === key
+                    ? "bg-background font-medium text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
                 )}
               >
                 {label}
@@ -150,17 +156,21 @@ export function RandomPickerDialog({
 
         <div
           className={cn(
-            "relative flex h-40 flex-col items-center justify-center overflow-hidden rounded-xl border transition-colors duration-300",
-            done ? "border-[var(--brand)] bg-[var(--brand-soft)]" : "border-border bg-muted/40"
+            "relative flex h-[clamp(150px,26dvh,240px)] flex-col items-center justify-center overflow-auto border-y border-border transition-colors duration-300",
+            done && "after:absolute after:bottom-0 after:h-0.5 after:w-16 after:bg-primary"
           )}
-          aria-live="polite"
+          aria-live={rolling ? "off" : "polite"}
         >
           {current ? (
-            <div key={done ? `done-${current.id}` : undefined} className={cn(done && "animate-in zoom-in-90 fade-in duration-300")}>
+            <div
+              key={done ? `done-${current.id}` : undefined}
+              className={cn(done && "animate-in zoom-in-90 fade-in duration-300")}
+            >
               <p
                 className={cn(
-                  "text-center text-5xl font-semibold tracking-wide",
-                  done ? "text-[var(--brand-ink)]" : "text-foreground/70"
+                  "text-center wrap-anywhere font-semibold tracking-wide",
+                  current.name.length > 6 ? "text-2xl" : "text-4xl sm:text-6xl",
+                  done ? "text-foreground" : "text-foreground/70"
                 )}
               >
                 {current.name}
@@ -174,32 +184,35 @@ export function RandomPickerDialog({
           )}
         </div>
 
-        <Button size="lg" className="w-full gap-1.5" onClick={draw} disabled={rolling || candidates.length === 0}>
+        <Button size="lg" className="min-h-12 w-full gap-1.5" onClick={draw} disabled={rolling || candidates.length === 0}>
           <Shuffle className="h-4 w-4" />
           {exhausted ? "所有人都抽过了" : picked.length === 0 ? "抽一个" : "再抽一个"}
         </Button>
 
-        {picked.length > 0 && (
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
-              <span>
-                已抽 {picked.length} 人{candidates.length > 0 && ` · 剩余 ${candidates.length} 人`}
-              </span>
-              <button type="button" onClick={reset} className="inline-flex items-center gap-1 hover:text-foreground">
-                <RotateCcw className="h-3 w-3" />
-                重新开始
-              </button>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {picked.map((s, i) => (
-                <span key={s.id} className="tag tag-gray animate-in fade-in zoom-in-90 duration-200">
-                  <span className="num opacity-60">{i + 1}</span>
-                  {s.name}
-                </span>
-              ))}
-            </div>
+        <div className="flex h-20 flex-col gap-2">
+          <div className="flex items-center justify-between text-xs text-muted-foreground">
+            <span>
+              已抽 {picked.length} 人{candidates.length > 0 && ` · 剩余 ${candidates.length} 人`}
+            </span>
+            <button
+              type="button"
+              disabled={rolling || !picked.length}
+              onClick={reset}
+              className="inline-flex min-h-8 disabled:opacity-50 items-center gap-1 hover:text-foreground"
+            >
+              <RotateCcw className="h-3 w-3" />
+              重新开始
+            </button>
           </div>
-        )}
+          <div className="flex flex-wrap gap-1.5 overflow-y-auto">
+            {picked.map((s, i) => (
+              <span key={s.id} className="tag tag-gray animate-in fade-in zoom-in-90 duration-200">
+                <span className="num opacity-60">{i + 1}</span>
+                {s.name}
+              </span>
+            ))}
+          </div>
+        </div>
       </DialogContent>
     </Dialog>
   );

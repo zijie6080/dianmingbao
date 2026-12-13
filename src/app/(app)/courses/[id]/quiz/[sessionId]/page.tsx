@@ -8,11 +8,7 @@ import { Button } from "@/components/ui/button";
 import { ListBox, PageHeader, Section, StatStrip } from "@/components/app/ui";
 import { GradeDialog } from "@/components/quiz/grade-dialog";
 
-export default async function QuizSessionDetailPage({
-  params,
-}: {
-  params: Promise<{ id: string; sessionId: string }>;
-}) {
+export default async function QuizSessionDetailPage({ params }: { params: Promise<{ id: string; sessionId: string }> }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
@@ -32,11 +28,20 @@ export default async function QuizSessionDetailPage({
   return (
     <>
       <PageHeader
-        crumbs={[{ href: "/courses", label: "全部课程" }, { href: `/courses/${id}`, label: course.name }, { label: "答题详情" }]}
+        crumbs={[
+          { href: "/courses", label: "全部课程" },
+          { href: `/courses/${id}`, label: course.name },
+          { href: `/courses/${id}?view=answers`, label: "课堂答题" },
+          { label: "答题详情" },
+        ]}
         title={`${formatMonthDayWeekday(session.startTime)} 答题`}
         meta={
           <>
-            {session.status === "active" ? <span className="tag tag-green">进行中</span> : <span className="tag tag-gray">已结束</span>}
+            {session.status === "active" ? (
+              <span className="tag tag-green">进行中</span>
+            ) : (
+              <span className="tag tag-gray">已结束</span>
+            )}
             <span className="num">
               {formatHourMinute(session.startTime)} 开始 · 时长 {session.duration} 分钟
             </span>
@@ -55,34 +60,37 @@ export default async function QuizSessionDetailPage({
       <StatStrip
         items={[
           { label: "已提交", value: submitted.length, hint: `共 ${totalStudents} 人` },
-          { label: "提交率", value: `${rate.toFixed(0)}%` },
+          { label: "提交率", value: `${rate.toFixed(1)}%` },
           { label: "已评分", value: `${graded.length}/${submitted.length}` },
           { label: "平均分", value: avgScore === null ? "—" : avgScore.toFixed(1) },
         ]}
       />
 
-      <Section title={`答案 · ${submitted.length}`} description={submitted.length > 0 ? "点击右侧分数为学生评分。" : undefined}>
+      <Section
+        title={`答案 · ${submitted.length}`}
+        description={submitted.length > 0 ? "阅读答案后，可在下方评分或修改分数。" : undefined}
+      >
         {submitted.length === 0 ? (
-          <p className="rounded-lg border border-border px-4 py-6 text-center text-[13px] text-muted-foreground">还没有学生提交</p>
+          <p className="rounded-lg border border-border px-4 py-6 text-center text-[13px] text-muted-foreground">
+            还没有学生提交
+          </p>
         ) : (
           <ListBox>
             {submitted.map((s) => (
               <div key={s.id} className="px-4 py-3">
-                <div className="flex items-center gap-3 text-sm">
+                <div className="flex flex-wrap items-center gap-3 text-sm">
                   <span className="font-medium">{s.name}</span>
                   <span className="num text-[13px] text-muted-foreground">{s.studentId}</span>
                   <span className="num text-xs text-muted-foreground">{formatTime(s.timestamp)}</span>
-                  <span className="ml-auto">
-                    <GradeDialog
-                      courseId={id}
-                      sessionId={sessionId}
-                      submissionId={s.submissionId}
-                      studentName={s.name}
-                      currentScore={s.score}
-                    />
-                  </span>
                 </div>
-                <p className="mt-1.5 whitespace-pre-wrap break-words text-[15px] leading-relaxed text-foreground">{s.answer}</p>
+                <p className="mt-1.5 whitespace-pre-wrap break-words text-base leading-7 text-foreground">{s.answer}</p>
+                <GradeDialog
+                  courseId={id}
+                  sessionId={sessionId}
+                  submissionId={s.submissionId}
+                  studentName={s.name}
+                  currentScore={s.score}
+                />
               </div>
             ))}
           </ListBox>

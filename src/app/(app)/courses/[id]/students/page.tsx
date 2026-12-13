@@ -362,7 +362,7 @@ export default function StudentsPage() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="h-8 rounded-lg text-destructive hover:text-destructive"
+                          className="min-h-9 rounded-lg text-muted-foreground hover:text-destructive" title="删除学生及其签到和答题记录"
                           aria-label={`删除 ${student.name}`}
                           onClick={() => handleDelete(student)}
                         >
@@ -428,7 +428,7 @@ export default function StudentsPage() {
 
         {/* Import Dialog */}
         <Dialog open={importOpen} onOpenChange={closeImport}>
-          <DialogContent className="sm:max-w-md">
+          <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-2xl">
             <DialogHeader>
               <DialogTitle>导入学生</DialogTitle>
               <DialogDescription>
@@ -512,13 +512,13 @@ export default function StudentsPage() {
                   <p className="text-xs text-muted-foreground">已存在的学号会自动跳过，不会重复导入。</p>
                 </div>
                 ) : (
-                  <div className="space-y-3 py-2">
+                  <div className="grid gap-4 py-2 sm:grid-cols-2">
                     <Textarea
                       aria-label="粘贴名单"
                       value={pasteText}
                       onChange={(e) => setPasteText(e.target.value)}
                       placeholder={"2024001 张三\n2024002 李四\n2024003 王五"}
-                      className="min-h-36 font-mono text-sm"
+                      className="min-h-36 sm:min-h-56 font-mono text-sm"
                       autoFocus
                     />
                     {pasteText.trim() ? (
@@ -529,10 +529,10 @@ export default function StudentsPage() {
                             <span className="text-tone-orange">，{pasted.invalid.length} 行无法识别（需同时包含学号和姓名）</span>
                           )}
                         </p>
-                        <ul className="max-h-40 divide-y divide-border overflow-y-auto text-sm">
+                        <ul className="max-h-40 wrap-anywhere divide-y divide-border overflow-y-auto text-sm">
                           {pasted.rows.slice(0, 50).map((r, i) => (
                             <li key={i} className="flex gap-3 px-3 py-1.5">
-                              <span className="num w-28 shrink-0 text-muted-foreground">{r.studentId}</span>
+                              <span className="num w-24 shrink-0 text-muted-foreground">{r.studentId}</span>
                               <span>{r.name}</span>
                             </li>
                           ))}

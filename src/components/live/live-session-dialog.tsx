@@ -1,16 +1,10 @@
 "use client";
 
+import { AttendanceDots } from "@/components/app/attendance-dots";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import {
   Bell,
   BellOff,
@@ -98,7 +92,14 @@ function loadDuration(kind: LiveKind, courseId: string): number {
   }
 }
 
-export function LiveSessionDialog({ kind, courseId, courseName, studentCount, hasActiveSession = false, triggerVariant = "default" }: Props) {
+export function LiveSessionDialog({
+  kind,
+  courseId,
+  courseName,
+  studentCount,
+  hasActiveSession = false,
+  triggerVariant = "default",
+}: Props) {
   const t = TEXT[kind];
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -350,8 +351,7 @@ export function LiveSessionDialog({ kind, courseId, courseName, studentCount, ha
   }, [visible, step, fullscreen, extend, exitProjector]);
 
   const origin = typeof window !== "undefined" ? window.location.origin : "";
-  const qrUrl =
-    session && qr ? `${origin}/${t.path}/${session.token}?t=${qr.auth.bucket}&sig=${qr.auth.signature}` : "";
+  const qrUrl = session && qr ? `${origin}/${t.path}/${session.token}?t=${qr.auth.bucket}&sig=${qr.auth.signature}` : "";
   const qrImage = qrUrl ? `/api/qr?url=${encodeURIComponent(qrUrl)}` : "";
 
   const total = session?.totalStudents ?? 0;
@@ -373,7 +373,7 @@ export function LiveSessionDialog({ kind, courseId, courseName, studentCount, ha
   const qrBox = (size: string) => (
     <div
       className={cn(
-        "relative flex items-center justify-center rounded-lg bg-white p-3 ring-1 ring-border transition-shadow duration-300",
+        "relative flex items-center justify-center rounded-lg bg-white p-[4%] ring-1 ring-border transition-shadow duration-300",
         urgent && "ring-[3px] ring-[var(--tone-orange)]",
         size
       )}
@@ -389,7 +389,7 @@ export function LiveSessionDialog({ kind, courseId, courseName, studentCount, ha
 
   /** 人数：每次增加时轻轻「弹」一下 */
   const countPop = (className: string) => (
-    <span key={count} className={cn("num inline-block font-semibold animate-in zoom-in-90 duration-300", className)}>
+    <span key={count} className={cn("num count-in inline-block font-semibold", className)}>
       {count}
     </span>
   );
@@ -405,14 +405,15 @@ export function LiveSessionDialog({ kind, courseId, courseName, studentCount, ha
       {participants.slice(0, limit).map((p) => (
         <span
           key={p.id}
-          className={cn("tag tag-green animate-in fade-in slide-in-from-bottom-1 duration-300", chipClass)}
+          className={cn(
+            "inline-flex max-w-full wrap-anywhere items-center rounded-md bg-muted font-medium animate-in fade-in duration-200",
+            chipClass
+          )}
         >
           {p.name}
         </span>
       ))}
-      {participants.length > limit && (
-        <span className={cn("tag tag-gray", chipClass)}>+{participants.length - limit}</span>
-      )}
+      {participants.length > limit && <span className={cn("tag tag-gray", chipClass)}>+{participants.length - limit}</span>}
     </div>
   );
 
@@ -427,11 +428,17 @@ export function LiveSessionDialog({ kind, courseId, courseName, studentCount, ha
             title={noStudents ? "请先添加学生" : undefined}
           >
             <TriggerIcon className="h-4 w-4" />
-            {hasActiveSession || (session?.status === "active" && step === "active") ? "继续" : "开始"}{t.verb}
+            {hasActiveSession || (session?.status === "active" && step === "active") ? "继续" : "开始"}
+            {t.verb}
           </Button>
         </DialogTrigger>
 
-        <DialogContent className={cn("max-h-[92dvh] overflow-y-auto", step === "rollcall" ? "sm:max-w-2xl" : "sm:max-w-md")}>
+        <DialogContent
+          className={cn(
+            "max-h-[92dvh] overflow-y-auto",
+            step === "active" ? "sm:max-w-md md:max-w-[840px]" : step === "rollcall" ? "sm:max-w-2xl" : "sm:max-w-[480px]"
+          )}
+        >
           {step === "loading" && (
             <div className="flex flex-col items-center gap-3 py-12 text-muted-foreground">
               <DialogTitle className="sr-only">加载中</DialogTitle>
@@ -444,7 +451,9 @@ export function LiveSessionDialog({ kind, courseId, courseName, studentCount, ha
             <>
               <DialogHeader>
                 <DialogTitle>发起{t.noun}</DialogTitle>
-                <DialogDescription>{courseName} · 选择时长，学生扫码即可{t.verb}</DialogDescription>
+                <DialogDescription>
+                  {courseName} · 选择时长，学生扫码即可{t.verb}
+                </DialogDescription>
               </DialogHeader>
               <div className="space-y-5 pt-2">
                 <div className="space-y-2">
@@ -458,7 +467,14 @@ export function LiveSessionDialog({ kind, courseId, courseName, studentCount, ha
                           duration === d ? "border-primary bg-primary/5 text-primary" : "border-border hover:bg-muted"
                         )}
                       >
-                        <input className="sr-only" type="radio" name={`${kind}-duration-${courseId}`} value={d} checked={duration === d} onChange={() => setDuration(d)} />
+                        <input
+                          className="sr-only"
+                          type="radio"
+                          name={`${kind}-duration-${courseId}`}
+                          value={d}
+                          checked={duration === d}
+                          onChange={() => setDuration(d)}
+                        />
                         {d} 分钟
                       </label>
                     ))}
@@ -467,7 +483,7 @@ export function LiveSessionDialog({ kind, courseId, courseName, studentCount, ha
                 </div>
                 <Button className="h-11 w-full" onClick={start} disabled={starting}>
                   {starting ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <TriggerIcon className="mr-2 h-5 w-5" />}
-                  开始{t.verb}
+                  开始 {duration} 分钟{t.verb}
                 </Button>
               </div>
             </>
@@ -487,65 +503,77 @@ export function LiveSessionDialog({ kind, courseId, courseName, studentCount, ha
                 <DialogDescription>{courseName} · 请学生用微信扫码</DialogDescription>
               </DialogHeader>
 
-              <div className="flex flex-col items-center gap-4">
-                {qrBox("aspect-square w-full max-w-[300px]")}
+              <div className="grid min-w-0 gap-5 md:grid-cols-[44%_1fr] md:gap-8">
+                <div className="flex min-w-0 flex-col items-center gap-4">
+                  {qrBox("aspect-square w-full max-w-[300px]")}
 
-                <div className="flex w-full items-center justify-between text-xs text-muted-foreground">
-                  <span className="flex items-center gap-1.5">
-                    <RefreshCw className="h-3.5 w-3.5" />
-                    {Math.ceil(qrSecondsLeft)} 秒后刷新
-                  </span>
-                  <span className="flex gap-1">
-                    <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={copyLink}>
-                      <Copy className="mr-1 h-3.5 w-3.5" />
-                      复制链接
-                    </Button>
-                    <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={enterProjector} title="快捷键 F">
-                      <Expand className="mr-1 h-3.5 w-3.5" />
-                      投屏
-                    </Button>
-                  </span>
-                </div>
-
-                {/* 进度 */}
-                <div className="w-full rounded-lg border border-border p-4">
-                  <div className="flex items-baseline justify-between">
-                    <span className="text-sm font-medium">{t.done}</span>
-                    <span>
-                      {countPop("text-2xl text-foreground")}
-                      <span className="text-sm text-muted-foreground"> / {total}</span>
+                  <div className="flex w-full flex-wrap items-center justify-between gap-1 text-xs text-muted-foreground">
+                    <span className="flex items-center gap-1.5">
+                      <RefreshCw className="h-3.5 w-3.5" />
+                      {Math.ceil(qrSecondsLeft)} 秒后刷新
+                    </span>
+                    <span className="flex gap-1">
+                      <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={copyLink}>
+                        <Copy className="mr-1 h-3.5 w-3.5" />
+                        复制链接
+                      </Button>
+                      <Button
+                        variant="default"
+                        size="sm"
+                        className="min-h-10 px-3 text-sm"
+                        onClick={enterProjector}
+                        title="快捷键 F"
+                      >
+                        <Expand className="mr-1 h-3.5 w-3.5" />
+                        投屏
+                      </Button>
                     </span>
                   </div>
-                  <div className="mt-2 h-1 overflow-hidden rounded-full bg-secondary">
-                    <div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: `${percent}%` }} />
+                </div>
+                <div className="flex min-w-0 flex-col gap-4">
+                  {/* 进度 */}
+                  <div className="w-full py-1">
+                    <div className="flex items-baseline justify-between">
+                      <span className="text-sm font-medium">{t.done}</span>
+                      <span>
+                        {countPop("text-4xl text-foreground")}
+                        <span className="text-sm text-muted-foreground"> / {total}</span>
+                      </span>
+                    </div>
+                    <div className="mt-2 h-1 overflow-hidden rounded-full bg-secondary">
+                      <div
+                        className="h-full rounded-full bg-primary transition-all duration-500"
+                        style={{ width: `${percent}%` }}
+                      />
+                    </div>
+                    <div className="mt-4 hidden md:block">
+                      <AttendanceDots count={count} total={total} />
+                    </div>
+                    {pollError && <p className="mt-2 text-xs text-tone-orange">网络不稳定，正在重试…（不影响学生{t.verb}）</p>}
                   </div>
-                  {pollError && (
-                    <p className="mt-2 text-xs text-tone-orange">网络不稳定，正在重试…（不影响学生{t.verb}）</p>
+
+                  {participants.length > 0 && (
+                    <div className="w-full">
+                      <p className="mb-1.5 text-xs font-medium text-muted-foreground">最新{t.done}</p>
+                      <div className="max-h-28 overflow-y-auto">{nameChips(40, "h-6 px-2")}</div>
+                    </div>
                   )}
-                </div>
 
-                {participants.length > 0 && (
-                  <div className="w-full">
-                    <p className="mb-1.5 text-xs font-medium text-muted-foreground">最新{t.done}</p>
-                    <div className="max-h-28 overflow-y-auto">{nameChips(40, "h-6 px-2")}</div>
+                  <div className="mt-auto grid w-full grid-cols-[auto_1fr] gap-2">
+                    <Button variant="outline" className="h-11" onClick={extend} disabled={extending} title="快捷键 +">
+                      {extending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}1 分钟
+                    </Button>
+                    <Button variant="destructive" className="h-11" onClick={end} disabled={ending}>
+                      {ending ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <StopCircle className="mr-2 h-5 w-5" />}
+                      结束{t.noun}
+                      {kind === "attend" ? "并核对" : "并查看结果"}
+                    </Button>
                   </div>
-                )}
-
-                <div className="grid w-full grid-cols-[auto_1fr] gap-2">
-                  <Button variant="outline" className="h-11" onClick={extend} disabled={extending} title="快捷键 +">
-                    {extending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
-                    1 分钟
-                  </Button>
-                  <Button variant="destructive" className="h-11" onClick={end} disabled={ending}>
-                    {ending ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <StopCircle className="mr-2 h-5 w-5" />}
-                    结束{t.noun}
-                    {kind === "attend" ? "并核对" : "并查看结果"}
-                  </Button>
+                  <p className="text-[11px] text-muted-foreground">
+                    快捷键：<kbd className="rounded border border-border px-1">+</kbd> 延长 1 分钟 ·{" "}
+                    <kbd className="rounded border border-border px-1">F</kbd> 投屏
+                  </p>
                 </div>
-                <p className="text-[11px] text-muted-foreground">
-                  快捷键：<kbd className="rounded border border-border px-1">+</kbd> 延长 1 分钟 ·{" "}
-                  <kbd className="rounded border border-border px-1">F</kbd> 投屏
-                </p>
               </div>
             </>
           )}
@@ -578,21 +606,31 @@ export function LiveSessionDialog({ kind, courseId, courseName, studentCount, ha
 
       {/* 投屏模式：大二维码 + 名字墙，方便教室后排扫码 */}
       {fullscreen && step === "active" && session && (
-        <div className="fixed inset-0 z-[60] flex flex-col bg-background">
+        <div className="fixed inset-0 diandao z-[60] flex flex-col overflow-auto bg-background">
           {/* 剩余时间条：最后 30 秒变橙色 */}
           <div className="h-1.5 w-full bg-secondary">
             <div
-              className={cn("h-full transition-[width] duration-500 ease-linear", urgent ? "bg-[var(--tone-orange)]" : "bg-primary")}
+              className={cn(
+                "h-full transition-[width] duration-500 ease-linear",
+                urgent ? "bg-[var(--tone-orange)]" : "bg-primary"
+              )}
               style={{ width: `${Math.max(0, Math.min(100, timeFraction * 100))}%` }}
             />
           </div>
 
-          <div className="flex items-center justify-between px-6 pt-4">
-            <p className="text-xl font-semibold tracking-tight sm:text-2xl">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4 sm:px-9">
+            <p className="text-xl wrap-anywhere font-semibold tracking-tight sm:text-2xl">
               {courseName} · 微信扫码{t.verb}
             </p>
-            <div className="flex items-center gap-1">
-              <Button variant="ghost" size="icon" onClick={toggleChime} aria-label={chime ? "关闭提示音" : "开启提示音"} title={chime ? "关闭提示音" : "开启提示音"}>
+            <div className="flex flex-wrap items-center gap-1">
+              <span className="mr-3 text-lg font-semibold sm:text-2xl">{timeText}</span>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={toggleChime}
+                aria-label={chime ? "关闭提示音" : "开启提示音"}
+                title={chime ? "关闭提示音" : "开启提示音"}
+              >
                 {chime ? <Bell className="h-5 w-5" /> : <BellOff className="h-5 w-5 text-muted-foreground" />}
               </Button>
               <Button variant="outline" onClick={extend} disabled={extending} title="快捷键 +">
@@ -604,25 +642,30 @@ export function LiveSessionDialog({ kind, courseId, courseName, studentCount, ha
             </div>
           </div>
 
-          <div className="grid flex-1 items-center gap-8 overflow-hidden p-6 lg:grid-cols-[auto_1fr] lg:gap-12 lg:px-12">
+          <div className="grid flex-1 items-center gap-5 p-5 md:min-h-0 md:grid-cols-[48%_1fr] md:gap-[6%] md:px-[5%]">
             <div className="flex flex-col items-center gap-3">
-              {qrBox("aspect-square w-[min(62dvh,80vw)]")}
-              <p className="text-sm text-muted-foreground">
-                {timeText} · 二维码 {Math.ceil(qrSecondsLeft)} 秒后刷新
-              </p>
+              {qrBox("aspect-square w-[min(62dvh,76vw)] md:w-[min(68dvh,42vw)]")}
+              <p className="text-sm text-muted-foreground">二维码 {Math.ceil(qrSecondsLeft)} 秒后刷新</p>
             </div>
 
-            <div className="flex min-h-0 flex-col self-stretch py-4">
-              <p className="text-muted-foreground">{t.done}</p>
+            <div className="flex min-h-0 flex-col justify-center self-stretch py-3">
+              <p className="text-xl font-medium">
+                {total > 0 && count === total ? (kind === "attend" ? "全员到齐" : "全员已提交") : t.done}
+              </p>
               <p className="mt-1 leading-none">
-                {countPop("text-7xl text-foreground")}
+                {countPop("text-[clamp(72px,14dvh,144px)] tracking-tight text-foreground")}
                 <span className="num text-3xl text-muted-foreground"> / {total}</span>
               </p>
-              <div className="mt-4 h-2 max-w-md overflow-hidden rounded-full bg-secondary">
-                <div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: `${percent}%` }} />
+              <div className="my-4 max-w-[min(440px,50dvh)]">
+                <AttendanceDots count={count} total={total} />
               </div>
+              {pollError && (
+                <p role="status" className="text-tone-orange">
+                  正在重新连接，人数可能延迟
+                </p>
+              )}
               {participants.length > 0 ? (
-                <div className="mt-8 min-h-0 overflow-hidden">{nameChips(60, "h-9 px-3 text-base")}</div>
+                <div className="mt-6 min-h-16 max-h-[28dvh] overflow-y-auto">{nameChips(60, "min-h-9 px-3 text-base")}</div>
               ) : (
                 <p className="mt-8 text-lg text-muted-foreground">等待第一位同学扫码…</p>
               )}

@@ -5,15 +5,6 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-  DialogFooter,
-} from "@/components/ui/dialog";
 import { Loader2, Pencil } from "lucide-react";
 import { toast } from "sonner";
 
@@ -42,14 +33,11 @@ export function GradeDialog({ courseId, sessionId, submissionId, studentName, cu
 
     setLoading(true);
     try {
-      const res = await fetch(
-        `/api/courses/${courseId}/quiz/${sessionId}/score`,
-        {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ submissionId, score: scoreNum }),
-        }
-      );
+      const res = await fetch(`/api/courses/${courseId}/quiz/${sessionId}/score`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ submissionId, score: scoreNum }),
+      });
       const data = await res.json();
       if (data.success) {
         toast.success(`${studentName} 得分：${scoreNum} 分`);
@@ -67,29 +55,33 @@ export function GradeDialog({ courseId, sessionId, submissionId, studentName, cu
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        {currentScore !== null ? (
-          <button className="num tag tag-green h-6 px-2 hover:opacity-80" title="修改分数">
-            {currentScore} 分
-          </button>
-        ) : (
-          <Button variant="outline" size="sm" className="h-7 gap-1 text-xs">
-            <Pencil className="h-3 w-3" />
-            评分
-          </Button>
-        )}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
-          <DialogTitle>为 {studentName} 打分</DialogTitle>
-          <DialogDescription>输入 0-100 的分数</DialogDescription>
-        </DialogHeader>
-        <form onSubmit={handleGrade}>
+    <div className="mt-3">
+      {!open ? (
+        <Button
+          variant="outline"
+          size="sm"
+          className="min-h-9 gap-2 num"
+          onClick={() => {
+            setScore(currentScore?.toString() || "");
+            setOpen(true);
+          }}
+        >
+          <Pencil className="size-3.5" />
+          {currentScore === null ? "评分" : `${currentScore} 分 · 修改`}
+        </Button>
+      ) : (
+        <form
+          className="max-w-lg rounded-xl bg-muted p-4"
+          onSubmit={handleGrade}
+          onKeyDown={(e) => {
+            if (e.key === "Escape" && !loading) setOpen(false);
+          }}
+        >
           <div className="space-y-3 py-2">
-            <Label htmlFor="score">分数</Label>
+            <Label htmlFor={submissionId}>为 {studentName} 打分（0–100）</Label>
             <Input
-              id="score"
+              id={submissionId}
+              disabled={loading}
               type="number"
               inputMode="numeric"
               min={0}
@@ -105,9 +97,10 @@ export function GradeDialog({ courseId, sessionId, submissionId, studentName, cu
                 <Button
                   key={v}
                   type="button"
+                  disabled={loading}
                   variant={score === String(v) ? "secondary" : "outline"}
                   size="sm"
-                  className="rounded-lg"
+                  className="min-h-9 rounded-lg px-1"
                   onClick={() => setScore(String(v))}
                 >
                   {v}
@@ -115,17 +108,17 @@ export function GradeDialog({ courseId, sessionId, submissionId, studentName, cu
               ))}
             </div>
           </div>
-          <DialogFooter className="mt-4">
-            <Button type="button" variant="outline"  onClick={() => setOpen(false)}>
+          <div className="mt-4 flex justify-end gap-2">
+            <Button type="button" disabled={loading} variant="outline" onClick={() => setOpen(false)}>
               取消
             </Button>
-            <Button type="submit"  disabled={loading}>
+            <Button type="submit" disabled={loading}>
               {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
               确认打分
             </Button>
-          </DialogFooter>
+          </div>
         </form>
-      </DialogContent>
-    </Dialog>
+      )}
+    </div>
   );
 }

@@ -8,11 +8,7 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/app/ui";
 import { SessionRoster, type RecordType } from "@/components/attendance/session-roster";
 
-export default async function SessionDetailPage({
-  params,
-}: {
-  params: Promise<{ id: string; sessionId: string }>;
-}) {
+export default async function SessionDetailPage({ params }: { params: Promise<{ id: string; sessionId: string }> }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
@@ -29,11 +25,20 @@ export default async function SessionDetailPage({
   return (
     <>
       <PageHeader
-        crumbs={[{ href: "/courses", label: "全部课程" }, { href: `/courses/${id}`, label: course.name }, { label: "签到详情" }]}
+        crumbs={[
+          { href: "/courses", label: "全部课程" },
+          { href: `/courses/${id}`, label: course.name },
+          { href: `/courses/${id}?view=history`, label: "签到记录" },
+          { label: "签到详情" },
+        ]}
         title={`${formatMonthDayWeekday(session.startTime)} 签到`}
         meta={
           <>
-            {session.status === "active" ? <span className="tag tag-green">进行中</span> : <span className="tag tag-gray">已结束</span>}
+            {session.status === "active" ? (
+              <span className="tag tag-green">进行中</span>
+            ) : (
+              <span className="tag tag-gray">已结束</span>
+            )}
             <span className="num">
               {formatHourMinute(session.startTime)} 开始 · 时长 {session.duration} 分钟
             </span>
@@ -61,4 +66,3 @@ export default async function SessionDetailPage({
     </>
   );
 }
-
