@@ -1,3 +1,4 @@
+import { Flight } from "@/components/app/flight";
 import { Demo } from "@/components/app/demo";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -187,7 +188,7 @@ export default function LandingPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
       />
-      <header className="mx-auto flex h-20 max-w-6xl items-center justify-between px-4 sm:px-6">
+      <header className="sky-nav mx-auto flex h-20 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Brand size={32} />
         <nav className="flex items-center gap-1 sm:gap-2 max-[374px]:[&_a]:px-2">
           <ThemeToggle />
@@ -201,54 +202,56 @@ export default function LandingPage() {
       </header>
 
       <main>
-        <section className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-14 sm:py-24 lg:grid-cols-[0.92fr_1.08fr] lg:gap-10">
-          <div>
-            <p className="inline-flex items-center gap-2 text-sm font-medium text-primary">
-              <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-              给大学老师的在线点名与课堂签到工具
-            </p>
-            <h1 className="mt-5 text-[42px] font-semibold leading-[1.16] tracking-tight sm:text-6xl xl:text-[68px]">
-              上课点名，
-              <br />
-              <span className="text-primary">扫一下就好。</span>
-            </h1>
-            <p className="mt-5 max-w-md text-base leading-relaxed text-muted-foreground">
-              老师投屏，学生微信扫码。名单自动核对，学期考勤一键导出。
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3 [&_a]:min-h-12 [&_a]:px-5">
-              <Button size="lg" asChild>
-                <Link href="/register">免费开始使用</Link>
-              </Button>
-              <Button size="lg" variant="outline" asChild>
-                <Link href="/login">教师登录</Link>
-              </Button>
+        <section className="sky-hero paper-sky">
+          <div className="sky-inner">
+            <div className="hero-copy">
+              <h1>
+                上课点名，
+                <br />
+                <span>扫一下就好。</span>
+              </h1>
+              <p>
+                老师投屏，学生微信扫码。
+                <br />
+                从第一堂课到学期末，考勤一目了然。
+              </p>
+              <div className="sky-actions flex flex-wrap gap-3">
+                <Button size="lg" asChild>
+                  <Link href="/register">免费开始使用</Link>
+                </Button>
+                <Button size="lg" variant="outline" asChild>
+                  <Link href="/login">教师登录</Link>
+                </Button>
+              </div>
+              <small>完全免费 · 学生无需注册或下载 App</small>
             </div>
-            <p className="mt-4 text-[13px] text-muted-foreground">完全免费 · 学生无需注册 · 电脑和手机都能用</p>
+            <Flight />
+          </div>
+        </section>
+        <section className="showcase mx-auto grid max-w-6xl gap-12 px-6 lg:grid-cols-[.9fr_1.1fr] lg:items-center">
+          <div>
+            <h2>一堂课，三步点完名。</h2>
+            <ol className="mt-8 grid gap-7">
+              {steps.map((s, i) => (
+                <li key={s.title} className="flex gap-5">
+                  <span className="num text-lg font-semibold text-primary">0{i + 1}</span>
+                  <div>
+                    <h3 className="text-lg font-semibold">{s.title}</h3>
+                    <p className="mt-1 max-w-xs text-[15px] text-muted-foreground">{s.desc}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
           </div>
           <figure className="min-w-0">
             <ProductMock />
-            <figcaption className="mt-3 text-center text-xs text-muted-foreground">
+            <figcaption className="mt-5 text-center text-xs text-muted-foreground">
               课堂签到示意 · 使用虚构数据，二维码不可扫描
             </figcaption>
           </figure>
         </section>
 
-        <section className="border-y border-border bg-muted">
-          <div className="mx-auto max-w-6xl px-6 py-16">
-            <h2 className="text-2xl font-semibold tracking-tight">从第一堂课，到学期末</h2>
-            <ol className="mt-8 grid gap-8 sm:grid-cols-3">
-              {steps.map((s, i) => (
-                <li key={s.title} className="border-t border-primary/30 pt-5">
-                  <span className="num text-sm font-semibold text-primary">{["课前", "课中", "课后"][i]}</span>
-                  <h3 className="mt-2 text-base font-semibold">{s.title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        <section className="mx-auto max-w-6xl px-6 py-16">
+        <section className="benefits mx-auto max-w-6xl px-6 py-16">
           <h2 className="text-2xl font-semibold tracking-tight">为真实的课堂设计</h2>
           <div className="mt-8 grid gap-x-12 gap-y-8 sm:grid-cols-2">
             {features.map((f) => (

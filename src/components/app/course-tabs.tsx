@@ -14,7 +14,10 @@ export type CourseTabKey = (typeof TABS)[number]["key"];
 /** 课程内的二级导航（飞书 / Notion 式下划线标签） */
 export function CourseTabs({ courseId, active }: { courseId: string; active: CourseTabKey }) {
   return (
-    <nav aria-label="课程导航" className="-mt-1 mb-6 flex flex-wrap justify-between gap-x-1 border-b border-border sm:justify-start sm:gap-x-7">
+    <nav
+      aria-label="课程导航"
+      className="subject-tabs -mt-1 mb-6 flex flex-wrap justify-between gap-x-1 border-b border-border sm:justify-start sm:gap-x-7"
+    >
       {TABS.map((t) => (
         <Link
           key={t.key}

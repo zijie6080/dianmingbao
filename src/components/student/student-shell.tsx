@@ -4,7 +4,7 @@ import { BrandMark } from "@/components/app/ui";
 /** 学生端页面外壳：手机上是干净的整页，桌面上是居中的细边框卡片 */
 export function StudentShell({ children }: { children: ReactNode }) {
   return (
-    <div className="diandao student-view flex min-h-dvh flex-col bg-background sm:items-center sm:justify-center sm:bg-muted sm:px-4 sm:py-10">
+    <div className="diandao student-view paper-sky flex min-h-dvh flex-col bg-background sm:items-center sm:justify-center sm:bg-muted sm:px-4 sm:py-10">
       <div className="w-full sm:max-w-[440px]">
         <div className="flex items-center gap-2 px-6 pb-2 pt-6 sm:px-0 sm:pb-4 sm:pt-0">
           <BrandMark size={26} />
@@ -38,7 +38,7 @@ export function StatusView({
   children?: ReactNode;
 }) {
   return (
-    <div className="count-in flex flex-col items-center gap-4 py-8 text-center">
+    <div data-outcome={tone} className="count-in flex flex-col items-center gap-4 py-8 text-center">
       <div className={`flex h-14 w-14 items-center justify-center rounded-full [&_svg]:h-7 [&_svg]:w-7 ${toneStyles[tone]}`}>
         {icon}
       </div>

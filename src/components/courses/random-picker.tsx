@@ -156,15 +156,15 @@ export function RandomPickerDialog({
 
         <div
           className={cn(
-            "relative flex h-[clamp(150px,26dvh,240px)] flex-col items-center justify-center overflow-auto border-y border-border transition-colors duration-300",
-            done && "after:absolute after:bottom-0 after:h-0.5 after:w-16 after:bg-primary"
+            "draw-stage relative flex h-[clamp(150px,26dvh,240px)] flex-col items-center justify-center overflow-auto border-y border-border transition-colors duration-300",
+            rolling ? "rolling" : done ? "revealed" : "ready"
           )}
           aria-live={rolling ? "off" : "polite"}
         >
           {current ? (
             <div
               key={done ? `done-${current.id}` : undefined}
-              className={cn(done && "animate-in zoom-in-90 fade-in duration-300")}
+              className={cn("relative", done && "winner")}
             >
               <p
                 className={cn(

@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 /** 用「点」字的四点和上方的勾组成点到标记。 */
 export function BrandMark({ size = 24, className }: { size?: number; className?: string }) {
   return (
-    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 32 32" className={cn("shrink-0", className)}>
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 32 32" className={cn("brand-stamp shrink-0", className)}>
       <rect width="32" height="32" rx="9" fill="#2167d4" />
       <path d="m9 12 5 5 9-10" stroke="white" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" fill="none" />
       {[7, 13, 19, 25].map((x, i) => (
@@ -53,7 +53,7 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <header className="mb-6">
+    <header className={compact ? "subject-header mb-6" : "mb-6"}>
       {crumbs && crumbs.length > 0 && (
         <nav aria-label="面包屑" className="mb-3 flex flex-wrap items-center gap-1 text-[13px] text-muted-foreground">
           {crumbs.map((c, i) => (
@@ -171,7 +171,7 @@ export function Section({
 /** 带细边框的列表容器 */
 export function ListBox({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn("divide-y divide-border overflow-hidden rounded-lg border border-border bg-background", className)}>
+    <div className={cn("ledger divide-y divide-border overflow-hidden rounded-lg border border-border bg-background", className)}>
       {children}
     </div>
   );

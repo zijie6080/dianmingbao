@@ -1,25 +1,37 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { AttendanceDots } from "./attendance-dots";
 
 export function Demo() {
+  const view = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(0);
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (media.matches) return;
-    const timer = setInterval(() => {
-      if (!media.matches) setStep((n) => n + 1);
-    }, 900);
-    const end = setTimeout(() => clearInterval(timer), 4000);
+    let timer: number;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        window.clearInterval(timer);
+        if (!entry.isIntersecting || media.matches) return;
+        setStep(0);
+        let n = 0;
+        timer = window.setInterval(() => {
+          setStep(++n);
+          if (n === 4 || media.matches) window.clearInterval(timer);
+        }, 750);
+      },
+      { threshold: 0.55 }
+    );
+    if (view.current) observer.observe(view.current);
     return () => {
-      clearInterval(timer);
-      clearTimeout(end);
+      window.clearInterval(timer);
+      observer.disconnect();
     };
   }, []);
   const count = Math.min(41 + step, 45);
   return (
-    <div className="min-w-0">
+    <div ref={view} className="min-w-0">
       <p className="flex items-center gap-2 text-sm font-medium">
         <span className="size-2 rounded-full bg-emerald-600" />
         {count === 45 ? "全员到齐" : "已签到"}

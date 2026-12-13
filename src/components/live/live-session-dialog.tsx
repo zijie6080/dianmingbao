@@ -1,5 +1,6 @@
 "use client";
 
+import { createPortal } from "react-dom";
 import { AttendanceDots } from "@/components/app/attendance-dots";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -64,7 +65,15 @@ const TEXT: Record<
   LiveKind,
   { noun: string; verb: string; done: string; api: string; page: string; path: string; icon: typeof QrCode }
 > = {
-  attend: { noun: "签到", verb: "签到", done: "已签到", api: "attendance", page: "attendance", path: "attend", icon: QrCode },
+  attend: {
+    noun: "签到",
+    verb: "签到",
+    done: "已签到",
+    api: "attendance",
+    page: "attendance",
+    path: "attend",
+    icon: QrCode,
+  },
   quiz: { noun: "答题", verb: "答题", done: "已提交", api: "quiz", page: "quiz", path: "quiz", icon: HelpCircle },
 };
 
@@ -172,7 +181,9 @@ export function LiveSessionDialog({
     lastCountRef.current = list.length;
     setParticipants([...list].sort((a, b) => (b.timestamp ?? "").localeCompare(a.timestamp ?? "")));
     setSession((prev) =>
-      prev ? { ...prev, totalStudents: res.data!.totalStudents, duration: res.data!.session.duration ?? prev.duration } : prev
+      prev
+        ? { ...prev, totalStudents: res.data!.totalStudents, duration: res.data!.session.duration ?? prev.duration }
+        : prev
     );
     applyQr(res.data.qrAuth);
     // 轮询只在弹窗或投屏可见时运行，因此这里直接回到弹窗显示结果
@@ -317,6 +328,18 @@ export function LiveSessionDialog({
     if (visible && timeUp) void poll();
   }, [visible, timeUp, poll]);
 
+  // Keep the projector above the fixed sidebar even when opened from the dashboard cover.
+  useEffect(() => {
+    if (!fullscreen || step !== "active") return;
+    const current = document.querySelector<HTMLElement>(".classroom");
+    if (!current) return;
+    const previous = current.inert;
+    current.inert = true;
+    return () => {
+      current.inert = previous;
+    };
+  }, [fullscreen, step]);
+
   function enterProjector() {
     setFullscreen(true);
     setOpen(false);
@@ -373,7 +396,7 @@ export function LiveSessionDialog({
   const qrBox = (size: string) => (
     <div
       className={cn(
-        "relative flex items-center justify-center rounded-lg bg-white p-[4%] ring-1 ring-border transition-shadow duration-300",
+        "scan-sheet relative flex items-center justify-center rounded-lg bg-white p-[4%] ring-1 ring-border transition-shadow duration-300",
         urgent && "ring-[3px] ring-[var(--tone-orange)]",
         size
       )}
@@ -406,7 +429,7 @@ export function LiveSessionDialog({
         <span
           key={p.id}
           className={cn(
-            "inline-flex max-w-full wrap-anywhere items-center rounded-md bg-muted font-medium animate-in fade-in duration-200",
+            "arrival inline-flex max-w-full wrap-anywhere items-center rounded-md bg-muted font-medium",
             chipClass
           )}
         >
@@ -549,7 +572,9 @@ export function LiveSessionDialog({
                     <div className="mt-4 hidden md:block">
                       <AttendanceDots count={count} total={total} />
                     </div>
-                    {pollError && <p className="mt-2 text-xs text-tone-orange">网络不稳定，正在重试…（不影响学生{t.verb}）</p>}
+                    {pollError && (
+                      <p className="mt-2 text-xs text-tone-orange">网络不稳定，正在重试…（不影响学生{t.verb}）</p>
+                    )}
                   </div>
 
                   {participants.length > 0 && (
@@ -605,74 +630,85 @@ export function LiveSessionDialog({
       </Dialog>
 
       {/* 投屏模式：大二维码 + 名字墙，方便教室后排扫码 */}
-      {fullscreen && step === "active" && session && (
-        <div className="fixed inset-0 diandao z-[60] flex flex-col overflow-auto bg-background">
-          {/* 剩余时间条：最后 30 秒变橙色 */}
-          <div className="h-1.5 w-full bg-secondary">
-            <div
-              className={cn(
-                "h-full transition-[width] duration-500 ease-linear",
-                urgent ? "bg-[var(--tone-orange)]" : "bg-primary"
-              )}
-              style={{ width: `${Math.max(0, Math.min(100, timeFraction * 100))}%` }}
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4 sm:px-9">
-            <p className="text-xl wrap-anywhere font-semibold tracking-tight sm:text-2xl">
-              {courseName} · 微信扫码{t.verb}
-            </p>
-            <div className="flex flex-wrap items-center gap-1">
-              <span className="mr-3 text-lg font-semibold sm:text-2xl">{timeText}</span>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={toggleChime}
-                aria-label={chime ? "关闭提示音" : "开启提示音"}
-                title={chime ? "关闭提示音" : "开启提示音"}
-              >
-                {chime ? <Bell className="h-5 w-5" /> : <BellOff className="h-5 w-5 text-muted-foreground" />}
-              </Button>
-              <Button variant="outline" onClick={extend} disabled={extending} title="快捷键 +">
-                <Plus className="h-4 w-4" />1 分钟
-              </Button>
-              <Button variant="ghost" size="icon" onClick={exitProjector} aria-label="退出投屏" title="退出投屏（Esc）">
-                <X className="h-6 w-6" />
-              </Button>
-            </div>
-          </div>
-
-          <div className="grid flex-1 items-center gap-5 p-5 md:min-h-0 md:grid-cols-[48%_1fr] md:gap-[6%] md:px-[5%]">
-            <div className="flex flex-col items-center gap-3">
-              {qrBox("aspect-square w-[min(62dvh,76vw)] md:w-[min(68dvh,42vw)]")}
-              <p className="text-sm text-muted-foreground">二维码 {Math.ceil(qrSecondsLeft)} 秒后刷新</p>
+      {fullscreen &&
+        step === "active" &&
+        session &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={courseName + "投屏"}
+            className="projector paper-sky fixed inset-0 diandao z-[60] flex flex-col overflow-auto bg-background"
+          >
+            {/* 剩余时间条：最后 30 秒变橙色 */}
+            <div className="h-1.5 w-full bg-secondary">
+              <div
+                className={cn(
+                  "h-full transition-[width] duration-500 ease-linear",
+                  urgent ? "bg-[var(--tone-orange)]" : "bg-primary"
+                )}
+                style={{ width: `${Math.max(0, Math.min(100, timeFraction * 100))}%` }}
+              />
             </div>
 
-            <div className="flex min-h-0 flex-col justify-center self-stretch py-3">
-              <p className="text-xl font-medium">
-                {total > 0 && count === total ? (kind === "attend" ? "全员到齐" : "全员已提交") : t.done}
+            <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4 sm:px-9">
+              <p className="text-xl wrap-anywhere font-semibold tracking-tight sm:text-2xl">
+                {courseName} · 微信扫码{t.verb}
               </p>
-              <p className="mt-1 leading-none">
-                {countPop("text-[clamp(72px,14dvh,144px)] tracking-tight text-foreground")}
-                <span className="num text-3xl text-muted-foreground"> / {total}</span>
-              </p>
-              <div className="my-4 max-w-[min(440px,50dvh)]">
-                <AttendanceDots count={count} total={total} />
+              <div className="flex flex-wrap items-center gap-1">
+                <span className="mr-3 text-lg font-semibold sm:text-2xl">{timeText}</span>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={toggleChime}
+                  aria-label={chime ? "关闭提示音" : "开启提示音"}
+                  title={chime ? "关闭提示音" : "开启提示音"}
+                >
+                  {chime ? <Bell className="h-5 w-5" /> : <BellOff className="h-5 w-5 text-muted-foreground" />}
+                </Button>
+                <Button variant="outline" onClick={extend} disabled={extending} title="快捷键 +">
+                  <Plus className="h-4 w-4" />1 分钟
+                </Button>
+                <Button variant="ghost" size="icon" onClick={exitProjector} aria-label="退出投屏" title="退出投屏（Esc）">
+                  <X className="h-6 w-6" />
+                </Button>
               </div>
-              {pollError && (
-                <p role="status" className="text-tone-orange">
-                  正在重新连接，人数可能延迟
-                </p>
-              )}
-              {participants.length > 0 ? (
-                <div className="mt-6 min-h-16 max-h-[28dvh] overflow-y-auto">{nameChips(60, "min-h-9 px-3 text-base")}</div>
-              ) : (
-                <p className="mt-8 text-lg text-muted-foreground">等待第一位同学扫码…</p>
-              )}
             </div>
-          </div>
-        </div>
-      )}
+
+            <div className="grid flex-1 items-center gap-5 p-5 md:min-h-0 md:grid-cols-[48%_1fr] md:gap-[6%] md:px-[5%]">
+              <div className="flex flex-col items-center gap-3">
+                {qrBox("aspect-square w-[min(62dvh,76vw)] md:w-[min(68dvh,42vw)]")}
+                <p className="text-sm text-muted-foreground">二维码 {Math.ceil(qrSecondsLeft)} 秒后刷新</p>
+              </div>
+
+              <div className="flex min-h-0 flex-col justify-center self-stretch py-3">
+                <p className="text-xl font-medium">
+                  {total > 0 && count === total ? (kind === "attend" ? "全员到齐" : "全员已提交") : t.done}
+                </p>
+                <p className="mt-1 leading-none" aria-live="polite" aria-atomic="true">
+                  {countPop("text-[clamp(72px,14dvh,144px)] tracking-tight text-foreground")}
+                  <span className="num text-3xl text-muted-foreground"> / {total}</span>
+                </p>
+                <div className="my-4 max-w-[min(440px,50dvh)]">
+                  <AttendanceDots count={count} total={total} />
+                </div>
+                {pollError && (
+                  <p role="status" className="text-tone-orange">
+                    正在重新连接，人数可能延迟
+                  </p>
+                )}
+                <div className="mt-6 h-[clamp(88px,19dvh,260px)] min-h-16 overflow-y-auto">
+                  {participants.length > 0 ? (
+                    nameChips(60, "min-h-9 px-3 text-base")
+                  ) : (
+                    <p className="waiting text-lg text-muted-foreground">等待第一位同学扫码…</p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </>
   );
 }

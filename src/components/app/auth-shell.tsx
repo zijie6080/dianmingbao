@@ -14,7 +14,7 @@ export function AuthShell({
   footer?: ReactNode;
 }) {
   return (
-    <div className="diandao flex min-h-dvh flex-col bg-background">
+    <div className="diandao account paper-sky flex min-h-dvh flex-col bg-background">
       <header className="px-6 py-6 sm:px-10">
         <Brand size={32} />
       </header>

@@ -1,3 +1,4 @@
+import { Flight } from "@/components/app/flight";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowRight, ChevronRight, Megaphone } from "lucide-react";
@@ -126,13 +127,14 @@ async function FocusCard({ course }: { course: CourseCard }) {
   ]);
   return (
     <>
-      <section className="desk-focus">
+      <section className="desk-focus paper-sky">
+        <Flight />
         <div className="flex items-center justify-between gap-3">
           <span className="flex items-center gap-2 text-sm font-medium text-primary">
             <span className="size-2 rounded-full bg-current" />
             {course.hasActiveSession ? "签到进行中" : "继续上课"}
           </span>
-          <Link className="flex items-center gap-1 py-2 text-sm hover:text-primary" href={path}>
+          <Link className="course-link flex items-center gap-1 py-2 text-sm hover:text-primary" href={path}>
             进入课程 <ArrowRight size={16} />
           </Link>
         </div>
@@ -148,7 +150,7 @@ async function FocusCard({ course }: { course: CourseCard }) {
             {course.quizCount} 次答题
           </Link>
         </div>
-        <div className="mt-7 flex flex-wrap gap-2 [&_button]:min-h-11">
+        <div className="desk-actions mt-7 flex flex-wrap gap-2 [&_button]:min-h-11">
           {course.studentCount === 0 ? (
             <Button asChild size="lg">
               <Link href={path + "/students"}>导入学生名单</Link>
@@ -180,7 +182,7 @@ async function FocusCard({ course }: { course: CourseCard }) {
             </Link>
           }
         >
-          <div className="divide-y border-y">
+          <div className="ledger divide-y">
             {recent.map((s) => {
               const { present, leave } = counts.get(s.id)!;
               return (
@@ -194,8 +196,11 @@ async function FocusCard({ course }: { course: CourseCard }) {
                   <span className="ml-auto text-muted-foreground">
                     {present}/{course.studentCount} 到场
                   </span>
-                  <span className="w-16 text-right font-medium">
-                    {sessionRate(present, leave, course.studentCount).toFixed(1)}%
+                  <span className="flex items-center justify-end gap-4 font-semibold">
+                    <span className="meter hidden sm:block" aria-hidden="true">
+                      <i style={{ width: sessionRate(present, leave, course.studentCount) + "%" }} />
+                    </span>
+                    <span className="w-14 text-right">{sessionRate(present, leave, course.studentCount).toFixed(1)}%</span>
                   </span>
                   <ChevronRight className="hidden text-muted-foreground sm:block" size={16} />
                 </Link>
@@ -252,14 +257,7 @@ function GettingStarted() {
     { title: "上课发起签到", desc: "投屏二维码，学生微信扫码，课后一键导出考勤表。" },
   ];
   return (
-    <div
-      className="overflow-hidden rounded-xl border border-[color-mix(in_srgb,var(--brand)_18%,transparent)] p-6 sm:p-8"
-      style={{
-        backgroundColor: "var(--brand-soft)",
-        backgroundImage: "radial-gradient(color-mix(in srgb, var(--brand) 14%, transparent) 1px, transparent 1.2px)",
-        backgroundSize: "14px 14px",
-      }}
-    >
+    <div className="first-lesson paper-sky overflow-hidden rounded-xl border border-border p-6 sm:p-8">
       <div className="flex flex-col-reverse gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h2 className="text-xl font-semibold tracking-tight">三步开始使用点名宝</h2>
@@ -274,7 +272,7 @@ function GettingStarted() {
       <ol className="mt-6 grid gap-3 sm:grid-cols-3">
         {steps.map((s, i) => (
           <li key={s.title} className="rounded-lg border border-border bg-background p-4">
-            <span className="num flex h-6 w-6 items-center justify-center rounded-full bg-[var(--brand)] text-xs font-semibold text-white">
+            <span className="num flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs font-semibold text-white">
               {i + 1}
             </span>
             <p className="mt-3 font-medium">{s.title}</p>

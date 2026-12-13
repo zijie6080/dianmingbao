@@ -52,8 +52,8 @@ export function TrendColumns({
                 aria-label={`${p.label}：出勤率 ${p.value.toFixed(1)}%${p.detail ? `，${p.detail}` : ""}`}
               >
                 <div
-                  className="w-full max-w-6 rounded-t-[4px] bg-primary/85 outline-none transition-colors group-hover:bg-primary group-focus-visible:bg-primary"
-                  style={{ height: `${Math.max(p.value, 1.5)}%` }}
+                  className="growing-column w-full max-w-6 rounded-t-[4px] bg-primary/85 outline-none transition-colors group-hover:bg-primary group-focus-visible:bg-primary"
+                  style={{ height: `${Math.max(p.value, 1.5)}%`, animationDelay: i * 28 + "ms" }}
                 />
                 <div
                   className={cn(
