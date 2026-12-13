@@ -571,7 +571,6 @@ body:has(.diandao) [data-slot="dialog-content"]:not(.inset-y-0) {
 }
 .glider {
   filter: drop-shadow(0 14px 14px #1459b431);
-  animation: glide 5.6s ease-in-out 1.95s infinite;
   transition: scale 0.45s var(--glide);
 }
 .flight-replay {
@@ -588,14 +587,40 @@ body:has(.diandao) [data-slot="dialog-content"]:not(.inset-y-0) {
 .flight:has(button:hover) .glider {
   scale: 1.08;
 }
-@keyframes glide {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-11px) rotate(-4deg);
-  }
+.flight-toggle {
+  display:grid;
+  place-items:center;
+  position:absolute;
+  z-index:2;
+  width:38px;
+  height:38px;
+  border:1px solid #ffffff6e;
+  border-radius:50%;
+  background:#0a204d6b;
+  color:white;
+  box-shadow:0 2px 10px #0b2e6c14;
+  backdrop-filter:blur(14px);
+  cursor:pointer;
+  transition:scale .18s,background-color .18s;
+}
+.flight-toggle:active {scale:.93}
+.flight-toggle:focus-visible {outline:3px solid var(--primary);outline-offset:3px}
+.sky-hero .flight-toggle {right:24px;bottom:24px}
+.sky-hero .flight-toggle:hover {background-color:#0a204db0}
+.desk-focus .flight-toggle {
+  right:clamp(22px,3.3vw,44px);
+  top:clamp(16px,2vw,28px);
+  width:36px;
+  height:36px;
+  background:color-mix(in srgb,var(--background) 86%,transparent);
+  color:var(--foreground);
+  border-color:var(--border);
+}
+.desk-focus .course-link {margin-right:44px}
+@media(max-width:639px){
+  .sky-hero .flight-toggle {bottom:16px;right:16px}
+  .desk-focus .flight-toggle {right:16px;top:17px;width:34px;height:34px}
+  .desk-focus .course-link {margin-right:40px}
 }
 @keyframes sheet-in {
   from {
@@ -1291,9 +1316,6 @@ body:has(.diandao) [data-slot="dialog-content"]:has(.scan-sheet) {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .flight-replay {
-    display: none;
-  }
   .diandao *,
   body:has(.diandao) [data-slot="dialog-content"] * {
     animation-delay: 0s !important;
