@@ -3,16 +3,16 @@ import type { ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** 品牌标识：方形「点」字，替代通用的学士帽图标 */
+/** 用「点」字的四点和上方的勾组成点到标记。 */
 export function BrandMark({ size = 24, className }: { size?: number; className?: string }) {
   return (
-    <span
-      aria-hidden
-      className={cn("inline-flex shrink-0 items-center justify-center rounded-[6px] bg-primary font-semibold text-white", className)}
-      style={{ width: size, height: size, fontSize: Math.round(size * 0.58), lineHeight: 1 }}
-    >
-      点
-    </span>
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 32 32" className={cn("brand-stamp shrink-0", className)}>
+      <rect width="32" height="32" rx="9" fill="#2167d4" />
+      <path d="m9 12 5 5 9-10" stroke="white" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      {[7, 13, 19, 25].map((x, i) => (
+        <circle key={x} cx={x} cy="24" r="1.8" fill="white" opacity={0.46 + i * 0.18} />
+      ))}
+    </svg>
   );
 }
 
@@ -53,7 +53,7 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <header className="mb-6">
+    <header className={compact ? "subject-header mb-6" : "mb-6"}>
       {crumbs && crumbs.length > 0 && (
         <nav aria-label="面包屑" className="mb-3 flex flex-wrap items-center gap-1 text-[13px] text-muted-foreground">
           {crumbs.map((c, i) => (
@@ -81,7 +81,16 @@ export function PageHeader({
             {description && <p className="mt-1.5 text-[13px] text-muted-foreground">{description}</p>}
           </div>
         </div>
-        {actions && <div className="flex flex-wrap items-center gap-2 [&_button]:min-h-10">{actions}</div>}
+        {actions && (
+          <div
+            className={cn(
+              "flex flex-wrap items-center gap-2 [&_button]:min-h-10",
+              compact && "max-[374px]:grid max-[374px]:w-full max-[374px]:grid-cols-2"
+            )}
+          >
+            {actions}
+          </div>
+        )}
       </div>
     </header>
   );
@@ -149,7 +158,7 @@ export function Section({
         <div className="mb-2.5 flex items-end justify-between gap-3">
           <div>
             {title && <h2 className="text-[15px] font-semibold text-foreground">{title}</h2>}
-              {description && <p className="mt-0.5 text-[13px] text-muted-foreground">{description}</p>}
+            {description && <p className="mt-0.5 text-[13px] text-muted-foreground">{description}</p>}
           </div>
           {action}
         </div>
@@ -161,7 +170,11 @@ export function Section({
 
 /** 带细边框的列表容器 */
 export function ListBox({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("divide-y divide-border overflow-hidden rounded-lg border border-border bg-background", className)}>{children}</div>;
+  return (
+    <div className={cn("ledger divide-y divide-border overflow-hidden rounded-lg border border-border bg-background", className)}>
+      {children}
+    </div>
+  );
 }
 
 /** 空状态：文字为主，克制的图标 */
@@ -182,7 +195,12 @@ export function EmptyState({
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-col items-center rounded-lg border border-dashed border-border px-6 py-12 text-center", className)}>
+    <div
+      className={cn(
+        "flex flex-col items-center rounded-lg border border-dashed border-border px-6 py-12 text-center",
+        className
+      )}
+    >
       {illustration ? (
         <div className="mb-4">{illustration}</div>
       ) : (
@@ -204,5 +222,5 @@ export function rateTone(rate: number): "green" | "orange" | "red" {
 
 export function RateText({ rate, empty = false }: { rate: number; empty?: boolean }) {
   if (empty) return <span className="num text-muted-foreground">—</span>;
-  return <span className={cn("num font-medium", toneClass[rateTone(rate)])}>{rate.toFixed(0)}%</span>;
+  return <span className={cn("num font-medium", toneClass[rateTone(rate)])}>{rate.toFixed(1)}%</span>;
 }

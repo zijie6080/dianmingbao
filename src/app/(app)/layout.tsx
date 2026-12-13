@@ -19,10 +19,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (!user) redirect("/login");
 
   return (
-    <div className="min-h-dvh bg-background">
+    <div className="diandao classroom min-h-dvh bg-background">
       <AppSidebar user={user} courses={courses} />
-      <div className="lg:pl-60">
-        <main className="mx-auto max-w-5xl px-4 pb-16 pt-6 sm:px-8 sm:pt-10">{children}</main>
+      <div className="lg:pl-[216px]">
+        <main className="mx-auto max-w-[1200px] px-4 pb-16 pt-6 sm:px-8 xl:px-12 sm:pt-10">{children}</main>
       </div>
     </div>
   );

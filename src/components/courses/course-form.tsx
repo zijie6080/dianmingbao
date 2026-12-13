@@ -107,7 +107,7 @@ export function CreateCourseDialog({ variant = "button" }: { variant?: "button" 
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-[480px]">
         <DialogHeader>
           <DialogTitle>新建课程</DialogTitle>
           <DialogDescription>创建后下一步导入学生名单</DialogDescription>
@@ -129,7 +129,7 @@ export function CreateCourseDialog({ variant = "button" }: { variant?: "button" 
             <div className="space-y-2">
               <Label htmlFor="semester">学期</Label>
               <Select value={semester} onValueChange={(value) => setSemester(value || "")}>
-                <SelectTrigger id="semester" >
+                <SelectTrigger id="semester" className="w-full min-h-11">
                   <SelectValue placeholder="选择学期" />
                 </SelectTrigger>
                 <SelectContent>
